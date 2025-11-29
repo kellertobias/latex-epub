@@ -21,7 +21,7 @@ steps:
       latex_file: 'path/to/your/main.tex'
       title: 'My Custom Title'       # Optional
       author: 'My Name'              # Optional
-      # cover_image: 'cover.png'     # Optional (Not yet fully implemented)
+      cover_image: 'cover.png'       # Optional
 ```
 
 ## Requirements
@@ -58,3 +58,23 @@ This will:
 1.  Build the Docker image.
 2.  Run the conversion on the specified file.
 3.  Output the `.epub` in the same directory as the source file.
+
+## AI Attribution & Context
+
+This utility was written using an AI assistant.
+
+**Project Goals & Requirements:**
+-   Create a tool to convert LaTeX files to EPUB.
+-   Package it as a GitHub Action.
+-   Support custom styling and macros.
+-   **Specific Constraints:**
+    -   Must handle `tikzpicture` environments by rendering them as PNG images.
+    -   Must support a cover image provided as a separate file (PNG/JPG).
+    -   Must allow metadata (Title, Author) to be overridden via CLI/Environment.
+    -   **Crucially**: No manual modifications to the original LaTeX source files should be required (no added packages or code changes in the `.tex` file).
+
+**Prompt Highlights:**
+The initial request emphasized:
+> "This package should take one input latex file, with latex macros etc. and output an epub ebook. We need the ability to define how the book looks (colors, etc.). We also need support for tikzpicture - they need to be rendered as png. We can provide a png or jpg file as cover and also can provide metadata as command line arguments or environment variables. Ideally I would not need to do any manual changes to my LaTeX file."
+
+Later clarifications simplified the scope to focus solely on the GitHub Action (skipping npm) and provided specific LaTeX class examples to test against.
