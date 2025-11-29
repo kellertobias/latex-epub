@@ -45,3 +45,16 @@ The action runs in a Docker container with `texlive-full` (or equivalent), so it
 | Output | Description |
 | :--- | :--- |
 | `epub_path` | The path to the generated `.epub` file. |
+
+## Running Locally
+
+To test the action locally without pushing to GitHub, you can use the provided script:
+
+```bash
+./run-local.sh tests/main.tex
+```
+
+This will:
+1.  Build the Docker image.
+2.  Run the conversion on the specified file.
+3.  Output the `.epub` in the same directory as the source file.

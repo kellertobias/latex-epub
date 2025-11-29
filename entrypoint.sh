@@ -9,6 +9,7 @@ INPUT_COVER_IMAGE="${2:-$INPUT_COVER_IMAGE}"
 # These will be read by make4ht.lua
 export EPUB_TITLE="${INPUT_TITLE}"
 export EPUB_AUTHOR="${INPUT_AUTHOR}"
+export COVER_IMAGE_NAME=""
 
 echo "Starting LaTeX to EPUB conversion..."
 echo "Input File: $INPUT_LATEX_FILE"
@@ -29,52 +30,42 @@ BASE_CONFIG_CFG="/opt/latex-epub/tex4ht.cfg"
 # Move to the directory of the latex file to ensure relative paths work.
 cd "$DIRNAME"
 
-# Prepare the runtime configuration
-# We will create a local .cfg file that imports the base one and adds dynamic settings (like cover)
-RUNTIME_CFG="runtime.cfg"
-cp "$BASE_CONFIG_CFG" "$RUNTIME_CFG"
-
 # Handle Cover Image
 if [ -n "$INPUT_COVER_IMAGE" ]; then
     echo "Processing cover image: $INPUT_COVER_IMAGE"
-    # Resolve absolute path of cover image BEFORE we changed directory?
-    # Actually, we changed directory. If input path is relative to repo root, we need to adjust.
-    # But usually inputs are relative to workspace root.
-    # Let's assume input path is relative to workspace root (which was $GITHUB_WORKSPACE).
-    # But we are now in $DIRNAME (subdir).
 
-    # We need to copy the cover image to the current directory (where main.tex is)
-    # so tex4ht can see it easily.
+    # Resolve absolute path of the input cover image
+    # Note: inputs are usually relative to the workspace root ($GITHUB_WORKSPACE).
+    # We are currently in $DIRNAME.
 
-    # Calculate absolute path of the input cover image
-    # We are in $DIRNAME. The workspace root was passed implicitly or we can use $GITHUB_WORKSPACE.
-    # Let's try to copy it.
+    # We construct the full path to the input image
+    FULL_COVER_PATH="$GITHUB_WORKSPACE/$INPUT_COVER_IMAGE"
 
-    if [ -f "$GITHUB_WORKSPACE/$INPUT_COVER_IMAGE" ]; then
-        cp "$GITHUB_WORKSPACE/$INPUT_COVER_IMAGE" ./cover_image_file
-        COVER_FILENAME="cover_image_file"
+    # If explicitly passed via CLI (run-local), handle that case too (absolute path or relative to original PWD)
+    # The safest bet in GHA is $GITHUB_WORKSPACE/$INPUT_COVER_IMAGE
 
-        # Inject \CoverMetadata into the config
-        # We need to insert it before \begin{document}
-        # The base cfg has \Preamble{xhtml} ... \begin{document} \EndPreamble
-
-        # We use sed to insert the line before \begin{document}
-        # \CoverMetadata{filename}
-        sed -i "/\\\\begin{document}/i \\\\CoverMetadata{$COVER_FILENAME}" "$RUNTIME_CFG"
-        echo "Injected cover metadata into config."
+    if [ -f "$FULL_COVER_PATH" ]; then
+        # Copy to a standard name in the build directory
+        cp "$FULL_COVER_PATH" ./epub-cover.png
+        echo "Copied cover image to ./epub-cover.png"
+        export COVER_IMAGE_NAME="epub-cover.png"
+    elif [ -f "$INPUT_COVER_IMAGE" ]; then
+         # Maybe relative path worked directly?
+         cp "$INPUT_COVER_IMAGE" ./epub-cover.png
+         echo "Copied cover image to ./epub-cover.png"
+         export COVER_IMAGE_NAME="epub-cover.png"
     else
-        echo "Warning: Cover image '$INPUT_COVER_IMAGE' not found at '$GITHUB_WORKSPACE/$INPUT_COVER_IMAGE'. Skipping."
+        echo "Warning: Cover image '$INPUT_COVER_IMAGE' not found. Skipping."
     fi
 fi
-
 
 echo "Running make4ht..."
 # -l: Use LuaLaTeX
 # -u: UTF-8
-# -c: Config file for tex4ht (our runtime one)
+# -c: Config file for tex4ht
 # -e: Build file (lua)
 # -f: Output format (epub)
-make4ht -l -u -c "$RUNTIME_CFG" -e "$BASE_CONFIG_LUA" -f epub "$BASENAME.tex"
+make4ht -l -u -c "$BASE_CONFIG_CFG" -e "$BASE_CONFIG_LUA" -f epub "$BASENAME.tex"
 
 # Check output
 EPUB_FILE="$BASENAME.epub"
