@@ -1,0 +1,38 @@
+name: Test Action
+
+on: [push, pull_request]
+
+jobs:
+  test-conversion:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Create dummy fonts to avoid lualatex crash
+        run: |
+          mkdir -p tests/sources/fonts
+          # Depending on the test config, we might not need real fonts if we mocked the class.
+          # But just in case, we ensure the directory exists.
+
+      - name: Run LaTeX to EPUB Action
+        uses: ./ # Uses the action in the current root
+        with:
+          latex_file: tests/main.tex
+          title: "CI Test Title"
+          author: "CI Test Author"
+
+      - name: Verify Output
+        run: |
+          if [ -f "tests/main.epub" ]; then
+            echo "EPUB generated successfully."
+          else
+            echo "EPUB generation failed."
+            exit 1
+          fi
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-epub
+          path: tests/main.epub

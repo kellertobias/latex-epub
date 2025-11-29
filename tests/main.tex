@@ -1,0 +1,41 @@
+\documentclass[a4paper, openany]{config/tobiskbook}
+
+\def\mytitle{Test Book Title}
+\def\myauthor{Test Author}
+\title{\mytitle}
+\author{\myauthor}
+\date{\today}
+
+\SetupBookGeometry
+
+\begin{document}
+
+\maketitle
+
+\chapter{Introduction}
+
+This is a test document to verify the EPUB conversion.
+
+\section{Testing Macros}
+
+Here is a blockquote:
+\begin{blockquote}
+    This is a quote inside a custom tcolorbox.
+\end{blockquote}
+
+\section{Testing TikZ}
+
+Here is a tikzpicture that should be converted to an image:
+
+\headercenterrule
+
+\begin{figure}[h]
+    \centering
+    \begin{tikzpicture}
+        \draw[fill=brandred] (0,0) circle (1cm);
+        \node at (0,0) {TikZ};
+    \end{tikzpicture}
+    \caption{A simple TikZ circle}
+\end{figure}
+
+\end{document}
